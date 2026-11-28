@@ -33,7 +33,7 @@ fun Level.showsChildBadge(walker: Walker): Boolean =
 
 data class Tool(val id: String, val label: String, val icon: String, val cost: Int, val description: String, val category: String)
 fun Tool.explanation(level: Level): String = if(id == "look" && !level.tutorial)
-    "Comprueba todos los carriles y espera un hueco para completar el tramo. No sirve mientras miras el celular ni si la vista está bloqueada." else description
+    "Comprueba todos los carriles y espera un hueco para cruzar. Para usar Mirar, guarda el celular y elige un lugar desde donde puedas ver el tráfico." else description
 
 data class Assignment(var crossing: Int = 1, val skills: MutableSet<String> = mutableSetOf())
 data class Plan(val people: MutableMap<String, Assignment> = mutableMapOf(), val street: MutableSet<String> = mutableSetOf()) {
@@ -291,7 +291,7 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
             else -> "un coche"
         }
         if (outsideNightCrossing(p)) {
-            return "${p.walker.name} cruzó fuera del paso peatonal y chocó con $vehicle. " +
+            return "${p.walker.name} empezó a cruzar fuera del paso peatonal. " +
                 "De noche, usa un cruce con franjas blancas. Ahí los conductores esperan peatones."
         }
         val action = when {
@@ -305,9 +305,9 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
             else -> "Prueba otro cruce para que tenga más margen."
         }
         val event = if (staged && !checksTraffic(p)) {
-            "${p.walker.name} entró al carril sin comprobar el tráfico y chocó con $vehicle."
+            "${p.walker.name} empezó a cruzar sin mirar el tráfico y se acercó $vehicle."
         } else {
-            "${p.walker.name} chocó con $vehicle mientras cruzaba."
+            "Se acercó $vehicle antes de que ${p.walker.name} terminara de cruzar."
         }
         return "$event $action"
     }
@@ -321,7 +321,7 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
             if(used.any { it !in available }) { reject("Esa ficha no está disponible en este camino."); return }
             if(plan.people.values.any { it.crossing !in 0..2 }) { reject("Elige uno de los tres cruces."); return }
             if(level.blockedCrossing != null && plan.people.values.any { it.crossing == level.blockedCrossing }) {
-                reject("Ese cruce está bloqueado por una obra. Elige otro camino."); return
+                reject("Hay obras en ese cruce. Probemos por otro lado."); return
             }
             val rider = people.firstOrNull { it.walker.kind == "wheelchair" &&
                 !("crosswalk" in plan.street && crossing(it) in level.accessible) }
@@ -329,7 +329,7 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
             val distracted = people.filterNot(::focused)
             if (distracted.isNotEmpty() && "phone_away" in available) {
                 reject(distracted.joinToString(" ") {
-                    "${it.walker.name} sigue mirando el celular. Asígnale Guardar celular en Habilidades."
+                    "Ayuda a ${it.walker.name} a prestar atención al camino. Asígnale Guardar celular en Habilidades."
                 })
                 return
             }
@@ -378,16 +378,16 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
                 }
                 if (!move) {
                     val help = when {
-                        !limitedVisibility -> "no encontró un hueco suficiente. Prueba otro cruce."
+                        !limitedVisibility -> "Hace falta más espacio entre los coches. Prueba otro cruce."
                         p.walker.kind == "headphones" && "headphones_off" !in skills(p) && "headphones_off" in level.tools ->
-                            "no tenía margen para comprobar el tráfico con los audífonos puestos. Asígnale Quitar audífonos."
+                            "No tenía margen para comprobar el tráfico con los audífonos puestos. Asígnale Quitar audífonos."
                         level.night && !headlightsOn && "car_lights" in level.tools ->
-                            "no alcanzó a ver el tráfico desde su cruce. Activa Encender luces."
+                            "Activa Encender luces para que vea mejor el tráfico."
                         "speed_zone" in level.tools && "speed_zone" !in plan.street ->
-                            "necesita más margen para cruzar. Prueba Bajar velocidad u otro cruce."
-                        else -> "no tuvo visibilidad suficiente para completar el cruce. Revisa su cruce y las mejoras disponibles."
+                            "Prueba Bajar velocidad u otro cruce para darle más tiempo."
+                        else -> "Elige un lugar desde donde pueda ver mejor el tráfico o prueba una mejora de la calle."
                     }
-                    val explanation = "${p.walker.name} se quedó esperando: $help"
+                    val explanation = "${p.walker.name} se quedó esperando. $help"
                     waitingReasons[p.walker.id] = explanation
                 }
             }
@@ -483,7 +483,7 @@ class Simulation(val level: Level, source: Plan, private val recklessSpeed: Floa
             val pending = people.filterNot { it.done }
             reject(pending.joinToString(" ") { person ->
                 waitingReasons[person.walker.id]
-                    ?: "${person.walker.name} no terminó de cruzar antes de que se acabara el tiempo."
+                    ?: "El intento terminó mientras ${person.walker.name} aún estaba en camino."
             })
         }
     }

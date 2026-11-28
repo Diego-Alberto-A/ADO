@@ -204,7 +204,7 @@ class SimulationTest {
             assertEquals(Phase.RETRY, sim.phase)
             assertEquals(0f, sim.time, 0f)
             assertNull(sim.collapsedWalkerId)
-            assertEquals("Tomás sigue mirando el celular. Asígnale Guardar celular en Habilidades.", sim.reason)
+            assertEquals("Ayuda a Tomás a prestar atención al camino. Asígnale Guardar celular en Habilidades.", sim.reason)
         }
     }
 

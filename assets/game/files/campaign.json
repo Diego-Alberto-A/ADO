@@ -113,7 +113,7 @@
       "tutorial": true,
       "introLines": [
         "¡Hola! Soy Ana. Te acompañaré en tu primer cruce. Toca este diálogo para seguir.",
-        "Nuestro objetivo es llegar a la otra acera sin que nos alcance ningún coche. Primero preparamos un plan.",
+        "Vamos a llegar a la otra acera cuando haya espacio para cruzar con calma. Primero preparamos un plan.",
         "Este es el mapa del cruce. Aquí ves la calle, los coches y a los peatones. Si el panel te tapa parte del mapa, bájalo con la pestaña. Vuelve a abrirlo ahora para seguir.",
         "Puedes subir el panel con la misma pestaña cada vez que necesites ajustar el plan. Antes de salir, mira los carriles: cada coche sigue su propia dirección.",
         "Arriba está PAUSA (Ⅱ). Puedes descansar, reiniciar el intento o volver al mapa desde ahí.",
@@ -510,9 +510,9 @@
       "initialCrossings": [0],
       "world": 2,
       "title": "Faros en la oscuridad",
-      "lesson": "De noche, busca las franjas blancas antes de elegir el cruce de Ana. Fuera del paso, los conductores siguen de largo aunque ella mire antes de cruzar.",
+      "lesson": "De noche, elige un cruce con franjas blancas para Ana. Las franjas indican a los conductores dónde pueden cruzar los peatones.",
       "introLines": [
-        "De noche, busca las franjas blancas antes de elegir el cruce de Ana. Fuera del paso, los conductores siguen de largo aunque ella mire antes de cruzar.",
+        "De noche, elige un cruce con franjas blancas para Ana. Las franjas indican a los conductores dónde pueden cruzar los peatones.",
         "Abre La calle y activa Encender luces y Bajar velocidad. Los faros dan visibilidad y la velocidad baja da tiempo para reaccionar.",
         "Pon el plan en marcha. Con las dos mejoras y el paso peatonal, el juego comprueba el hueco. La Derecha está cerrada por obras."
       ],
@@ -558,7 +558,7 @@
       "id": 10,
       "initialCrossings": [1, 2],
       "world": 2,
-      "title": "El camión no te ve",
+      "title": "Lo que se ve desde un camión",
       "lesson": "Activa Encender luces y Bajar velocidad. Aunque lleve faros, un camión tiene puntos ciegos y necesita margen para reaccionar.",
       "introLines": [
         "Activa Encender luces y Bajar velocidad. Aunque lleve faros, un camión tiene puntos ciegos y necesita margen para reaccionar.",

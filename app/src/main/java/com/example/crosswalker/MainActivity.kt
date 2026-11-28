@@ -400,7 +400,7 @@ class MainActivity: ComponentActivity() {
     }
     chosen?.let { l -> PaperDialog("NIVEL ${l.id}",{chosen=null}) {
         Text(l.title,style=TitleText,color=Ink)
-        Text("★ Llega al otro lado\n★★ Resuelve sin choques\n★★★ Usa pocas fichas",style=BodyText,color=Ink)
+        Text("★ Llega al otro lado\n★★ Cruza con seguridad\n★★★ Usa pocas fichas",style=BodyText,color=Ink)
         PaperButton("▶  PREPARAR EL PLAN") {chosen=null;s.enter(l)}
     } }
 }
@@ -535,7 +535,7 @@ private fun LevelLock() {
         val won=sim.phase==Phase.WON
         PaperDialog(if(won) "¡BUEN CAMINO!" else "OTRO PLAN, OTRA OPORTUNIDAD",{},dismissible=false,accent=if(won) Tree else Brick) {
             if(won) Row { repeat(3) { i -> PixelImage(R.drawable.star,if(i<sim.stars(cost)) "Estrella obtenida" else "Estrella pendiente",Modifier.size(52.dp),alpha=if(i<sim.stars(cost)) 1f else .25f) } } else Text("↻",fontSize=52.sp,color=Taxi.dark)
-            Text(if(won) "¡Todos llegaron a salvo!" else if(sim.collapsedWalkerId!=null) "¡Cuidado! Hubo un choque." else "Necesitamos un plan más seguro.",style=TitleSmall,color=Ink)
+            Text(if(won) "¡Todos llegaron al otro lado!" else "Probemos un plan más seguro.",style=TitleSmall,color=Ink)
             Text(if(won) "Usaste $cost de ${s.level.budget} fichas. Tus buenas decisiones hacen una ciudad más segura." else sim.reason,style=BodyText,color=Ink)
             if (won) s.repo.nextLevel(s.level.id)?.let { next ->
                 PaperButton("SIGUIENTE CAMINO  →") { s.enter(next) }

@@ -1,13 +1,12 @@
 # Publicar Crosswalker
 
-Guía para quien reciba este repositorio y vaya a subir la app a Google Play.
-El código está listo; lo único que falta es la firma, que depende de la cuenta
-de quien publica y por eso no puede venir incluida.
+Guía para preparar, verificar y firmar la app antes de subirla a Google Play.
+La clave de firma depende de la cuenta de quien publica y se administra fuera del repositorio.
 
 - **Versión:** 1.0 (`versionCode = 1`, `versionName = "1.0"`), etiquetada como `v1.0`.
 - **applicationId:** `com.crosswalker.game`
 - **minSdk:** 24 (Android 7.0) · **targetSdk:** 37
-- **Permisos:** ninguno. El juego funciona sin red y no recoge ningún dato.
+- **Permisos:** el juego funciona sin permiso de Internet ni permisos sensibles.
 
 > El paquete Kotlin interno sigue siendo `com.example.crosswalker` (es el
 > `namespace` de Gradle, visible solo en el código). Play solo mira el
@@ -16,7 +15,7 @@ de quien publica y por eso no puede venir incluida.
 
 ## 1. Requisitos
 
-- JDK 11 o superior y el SDK de Android (API 37).
+- JDK 25 para el daemon de Gradle y el SDK de Android (API 37).
 - Android Studio, o solo la línea de comandos con `local.properties` apuntando al SDK:
   ```
   sdk.dir=/ruta/a/Android/Sdk
@@ -25,7 +24,7 @@ de quien publica y por eso no puede venir incluida.
 Comprueba que compila antes de tocar la firma:
 
 ```bash
-./gradlew testDebugUnitTest      # 50 pruebas unitarias
+./gradlew testDebugUnitTest
 ./gradlew assembleDebug
 ```
 
@@ -96,9 +95,10 @@ ese archivo los informes de errores llegan ilegibles.
 2. **Firma de apps de Play:** acepta que Google gestione la clave de firma
    (recomendado). Tu keystore pasa a ser la clave de *carga*; sigue siendo
    imprescindible conservarlo.
-3. **Seguridad de los datos:** declara que la app no recoge ni comparte datos.
-   Es cierto: no hay permisos, no hay red, y lo único que se guarda es el avance
-   de la campaña en `SharedPreferences` local (`stars_<n>`, `tutorial_done`).
+3. **Seguridad de los datos.** El juego guarda el avance y los ajustes de sonido y
+   consejos en `SharedPreferences` privado. Android puede respaldar esas preferencias
+   según la configuración del dispositivo. Los enlaces de los créditos se abren
+   mediante el sistema cuando el jugador los toca.
 4. **Clasificación de contenido:** rellena el cuestionario. Es un juego educativo
    sin violencia, compras ni publicidad.
 5. **Público objetivo:** si lo diriges a menores de 13 años, Play activa requisitos
@@ -114,9 +114,46 @@ Sube `versionCode` en `app/build.gradle.kts` (debe ser estrictamente mayor que e
 de la versión anterior) y `versionName` si corresponde. Firma con **el mismo**
 keystore y vuelve a `bundleRelease`.
 
-## Licencias de los recursos
+## Revisión de seguridad
+
+El [OWASP Mobile Top 10 de 2024](https://owasp.github.io/www-project-mobile-top-10/2023-risks/)
+identifica riesgos. Los controles verificables se describen en
+[OWASP MASVS](https://mas.owasp.org/MASVS/).
+
+| Riesgo | Revisión para Crosswalker |
+| --- | --- |
+| M1 · Credenciales | El juego no tiene cuentas ni tokens. La configuración y la clave de firma se administran fuera del APK. |
+| M2 · Cadena de suministro | El wrapper fija Gradle 9.9.3 con su SHA-256. El complemento de Compose usa Kotlin 2.4.21 y las pruebas locales usan JSON-java 20260719. El escaneo de publicación debe usar las versiones resueltas de Gradle, incluidas las dependencias transitivas. |
+| M3 · Autenticación y autorización | El juego es local y no tiene sesiones, cuentas ni recursos de servidor. |
+| M4 · Validación de entradas y salidas | La campaña se carga desde los recursos del APK. La actividad pública solo declara el filtro de inicio. Los enlaces de los créditos son HTTPS y se entregan al navegador mediante el sistema. |
+| M5 · Comunicación | La app no solicita permiso de Internet y declara el bloqueo de tráfico sin cifrar. |
+| M6 · Privacidad | Se guarda el progreso y las preferencias de sonido y consejos. Las pruebas revisan los permisos y las reglas de copia de seguridad. |
+| M7 · Protección del binario | La variante release usa R8. La firma del APK de publicación se verifica con el comando de la sección 3 cuando se genera con la clave correspondiente. |
+| M8 · Configuración | Las pruebas verifican que la variante de producción no sea depurable y que los componentes internos no queden disponibles para otras apps. |
+| M9 · Almacenamiento | Las preferencias se guardan con `MODE_PRIVATE`. Las reglas de respaldo solo incluyen `crosswalker.xml`; en Android 12 o superior el respaldo en la nube requiere capacidad de cifrado. |
+| M10 · Criptografía | El juego no implementa criptografía ni almacena secretos de usuarios. Android gestiona el respaldo y la firma. |
+
+Ejecuta las pruebas sobre el manifiesto fuente y el manifiesto de producción,
+que incluye las declaraciones aportadas por las bibliotecas.
+
+```bash
+./gradlew :app:processReleaseMainManifest
+python3 tools/test_release_security.py --release-manifest \
+  app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+```
+
+Para revisar el manifiesto fuente y las reglas de respaldo en un entorno sin
+Android SDK, ejecuta `python3 tools/test_release_security.py`.
+Para compilar y revisar la variante completa, ejecuta
+`./gradlew :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`.
+
+## Licencias de bibliotecas y recursos
 
 El arte parte del [Kenney RPG Urban pack](https://kenney.nl) (CC0). Las licencias
 de los recursos incluidos están en `assets/game/files/`, y el material fuente y
 los créditos en `assets/source/`. Revísalo antes de publicar para que la
 atribución de la ficha de Play sea correcta.
+
+El APK incluye la [licencia Apache 2.0 de AndroidX](https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt)
+en `assets/licenses/Apache-2.0.txt`. Al distribuir, conserva también los avisos
+que correspondan a las bibliotecas efectivamente empaquetadas.
